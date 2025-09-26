@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Prediction App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .card {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border: none;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom: none;
+        }
+        .btn-predict {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 30px;
+        }
+        .btn-predict:hover {
+            background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        .result-card {
+            border-left: 5px solid #28a745;
+            background-color: #f8fff9;
+        }
+        .result-card.high-risk {
+            border-left-color: #dc3545;
+            background-color: #fff8f8;
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-header text-center py-4">
+                        <h1 class="mb-0">
+                            <i class="bi bi-heart-pulse me-2"></i>
+                            Heart Disease Prediction App
+                        </h1>
+                        <p class="mb-0 mt-2 opacity-75">AI-powered cardiovascular risk assessment</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Form -->
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-body p-4">
+                        <form id="predictionForm">
+                            <div class="row">
+                                <!-- Age -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="age" class="form-label">Age (years)</label>
+                                    <input type="number" class="form-control" id="age" name="age" min="1" max="120" required>
+                                    <small class="form-text text-muted">Patient's age in years</small>
+                                </div>
+                                
+                                <!-- Sex -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="sex" class="form-label">Sex</label>
+                                    <select class="form-control" id="sex" name="sex" required>
+                                        <option value="">Select sex</option>
+                                        <option value="0">Female</option>
+                                        <option value="1">Male</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Chest Pain Type -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="cp" class="form-label">Chest Pain Type</label>
+                                    <select class="form-control" id="cp" name="cp" required>
+                                        <option value="">Select type</option>
+                                        <option value="0">Typical Angina</option>
+                                        <option value="1">Atypical Angina</option>
+                                        <option value="2">Non-Anginal Pain</option>
+                                        <option value="3">Asymptomatic</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Resting Blood Pressure -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="trestbps" class="form-label">Resting Blood Pressure (mm Hg)</label>
+                                    <input type="number" class="form-control" id="trestbps" name="trestbps" min="50" max="250" required>
+                                    <small class="form-text text-muted">Systolic pressure at rest</small>
+                                </div>
+                                
+                                <!-- Cholesterol -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="chol" class="form-label">Cholesterol (mg/dl)</label>
+                                    <input type="number" class="form-control" id="chol" name="chol" min="100" max="600" required>
+                                    <small class="form-text text-muted">Serum cholesterol level</small>
+                                </div>
+                                
+                                <!-- Fasting Blood Sugar -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="fbs" class="form-label">Fasting Blood Sugar > 120 mg/dl</label>
+                                    <select class="form-control" id="fbs" name="fbs" required>
+                                        <option value="">Select option</option>
+                                        <option value="0">No (≤ 120 mg/dl)</option>
+                                        <option value="1">Yes (> 120 mg/dl)</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Resting ECG -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="restecg" class="form-label">Resting ECG Results</label>
+                                    <select class="form-control" id="restecg" name="restecg" required>
+                                        <option value="">Select result</option>
+                                        <option value="0">Normal</option>
+                                        <option value="1">ST-T Wave Abnormality</option>
+                                        <option value="2">Left Ventricular Hypertrophy</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Max Heart Rate -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="thalach" class="form-label">Maximum Heart Rate Achieved</label>
+                                    <input type="number" class="form-control" id="thalach" name="thalach" min="60" max="220" required>
+                                    <small class="form-text text-muted">During exercise test</small>
+                                </div>
+                                
+                                <!-- Exercise Induced Angina -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="exang" class="form-label">Exercise Induced Angina</label>
+                                    <select class="form-control" id="exang" name="exang" required>
+                                        <option value="">Select option</option>
+                                        <option value="0">No</option>
+                                        <option value="1">Yes</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- ST Depression -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="oldpeak" class="form-label">ST Depression (Oldpeak)</label>
+                                    <input type="number" class="form-control" id="oldpeak" name="oldpeak" step="0.1" min="0" max="10" required>
+                                    <small class="form-text text-muted">Induced by exercise relative to rest</small>
+                                </div>
+                                
+                                <!-- Slope -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="slope" class="form-label">Slope of Peak Exercise ST Segment</label>
+                                    <select class="form-control" id="slope" name="slope" required>
+                                        <option value="">Select slope</option>
+                                        <option value="0">Upsloping</option>
+                                        <option value="1">Flat</option>
+                                        <option value="2">Downsloping</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Major Vessels -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="ca" class="form-label">Number of Major Vessels (0-3)</label>
+                                    <select class="form-control" id="ca" name="ca" required>
+                                        <option value="">Select count</option>
+                                        <option value="0">0</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                        <option value="3">3</option>
+                                    </select>
+                                    <small class="form-text text-muted">Colored by fluoroscopy</small>
+                                </div>
+                                
+                                <!-- Thalassemia -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="thal" class="form-label">Thalassemia</label>
+                                    <select class="form-control" id="thal" name="thal" required>
+                                        <option value="">Select type</option>
+                                        <option value="0">Normal</option>
+                                        <option value="1">Fixed Defect</option>
+                                        <option value="2">Reversible Defect</option>
+                                        <option value="3">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-predict btn-lg text-white">
+                                    <i class="bi bi-calculator me-2"></i>
+                                    Predict Heart Disease Risk
+                                </button>
+                                <div class="loading-spinner mt-3">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <p class="mt-2">Analyzing data...</p>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="row justify-content-center mt-4" id="resultsSection" style="display: none;">
+            <div class="col-md-10">
+                <div class="card result-card" id="resultCard">
+                    <div class="card-body p-4 text-center">
+                        <div id="resultIcon" class="mb-3">
+                            <!-- Icon will be added by JavaScript -->
+                        </div>
+                        <h3 id="resultText" class="mb-3">
+                            <!-- Result text will be added by JavaScript -->
+                        </h3>
+                        <p id="confidenceText" class="mb-0">
+                            <!-- Confidence will be added by JavaScript -->
+                        </p>
+                        <div class="mt-3">
+                            <button class="btn btn-secondary" onclick="resetForm()">
+                                <i class="bi bi-arrow-clockwise me-2"></i>
+                                Make Another Prediction
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="row justify-content-center mt-5 mb-4">
+            <div class="col-md-10">
+                <div class="text-center text-muted">
+                    <small>
+                        <i class="bi bi-info-circle me-1"></i>
+                        This tool is for educational purposes only. Always consult with healthcare professionals for medical advice.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Show loading spinner
+            document.querySelector('.loading-spinner').style.display = 'block';
+            document.querySelector('button[type="submit"]').disabled = true;
+            
+            // Hide previous results
+            document.getElementById('resultsSection').style.display = 'none';
+            
+            // Get form data
+            const formData = new FormData(this);
+            
+            // Send prediction request
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Hide loading spinner
+                document.querySelector('.loading-spinner').style.display = 'none';
+                document.querySelector('button[type="submit"]').disabled = false;
+                
+                if (data.success) {
+                    displayResult(data);
+                } else {
+                    displayError(data.error);
+                }
+            })
+            .catch(error => {
+                // Hide loading spinner
+                document.querySelector('.loading-spinner').style.display = 'none';
+                document.querySelector('button[type="submit"]').disabled = false;
+                
+                displayError('Network error: ' + error.message);
+            });
+        });
+        
+        function displayResult(data) {
+            const resultCard = document.getElementById('resultCard');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultText = document.getElementById('resultText');
+            const confidenceText = document.getElementById('confidenceText');
+            
+            if (data.risk_level === 'high') {
+                resultCard.className = 'card result-card high-risk';
+                resultIcon.innerHTML = '<i class="bi bi-exclamation-triangle text-danger" style="font-size: 3rem;"></i>';
+                resultText.innerHTML = '⚠️ ' + data.prediction;
+                resultText.className = 'mb-3 text-danger';
+            } else {
+                resultCard.className = 'card result-card';
+                resultIcon.innerHTML = '<i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>';
+                resultText.innerHTML = '✅ ' + data.prediction;
+                resultText.className = 'mb-3 text-success';
+            }
+            
+            confidenceText.innerHTML = '<strong>Confidence:</strong> ' + data.confidence;
+            
+            // Show results
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function displayError(error) {
+            const resultCard = document.getElementById('resultCard');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultText = document.getElementById('resultText');
+            const confidenceText = document.getElementById('confidenceText');
+            
+            resultCard.className = 'card result-card high-risk';
+            resultIcon.innerHTML = '<i class="bi bi-x-circle text-danger" style="font-size: 3rem;"></i>';
+            resultText.innerHTML = '❌ Error: ' + error;
+            resultText.className = 'mb-3 text-danger';
+            confidenceText.innerHTML = 'Please check your inputs and try again.';
+            
+            // Show results
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function resetForm() {
+            document.getElementById('predictionForm').reset();
+            document.getElementById('resultsSection').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
